@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate, useLocation, useMatches } from "react-router-dom";
-import { FiMenu, FiChevronLeft, FiLogOut, FiUser, FiEdit3, FiGrid, FiTag, FiArchive } from "react-icons/fi";
+import { FiMenu, FiChevronLeft, FiLogOut, FiUser, FiEdit3, FiGrid, FiTag, FiArchive, FiKey } from "react-icons/fi";
 import { useAuth } from "../context/auth-context";
 
 /** Menü öğesi butonu — Header bileşeninin DIŞINDA tanımlandı (React best practice).
@@ -100,6 +100,7 @@ export const Header = () => {
                         <MenuItem icon={FiEdit3} label="Profili Düzenle" onClick={() => { setIsMenuOpen(false); navigate("/edit-profile"); }} />
                         <MenuItem icon={FiTag} label="Kategorileri Yönet" onClick={() => { setIsMenuOpen(false); navigate("/manage-categories"); }} />
                         <MenuItem icon={FiArchive} label="Arşiv" onClick={() => { setIsMenuOpen(false); navigate("/archive"); }} />
+                        <MenuItem icon={FiKey} label="Şifre Değiştir" onClick={() => { setIsMenuOpen(false); navigate("/change-password"); }} />
                         <MenuItem icon={FiLogOut} label="Çıkış Yap" onClick={handleLogout} isRed />
                     </div>
 

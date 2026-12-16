@@ -3,12 +3,15 @@ import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from '../context/auth-context';
 import toast from 'react-hot-toast';
+import { unlockVaultOnLogin } from '../services/post-vault';
 
 export default function Login() {
 
     const [email, setEmail] = useState("");
 
     const [password, setPassword] = useState("");
+
+    const [busy, setBusy] = useState(false);
 
     const { setUser } = useAuth();
 
@@ -18,24 +21,29 @@ export default function Login() {
 
     const handlePasswordChange = (event) => { setPassword(event.target.value); }
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
 
         event.preventDefault();
+        if (busy) return;
+        setBusy(true);
 
         const auth = getAuth();
 
-        signInWithEmailAndPassword(auth, email, password)
-            .then((userCredential) => {
+        try {
+            const userCredential = await signInWithEmailAndPassword(auth, email, password);
 
-                // set AuthContext
-                setUser(userCredential.user);
+            // set AuthContext
+            setUser(userCredential.user);
 
-                navigate("/");
-            })
-            .catch((error) => {
-                console.error("Login error:", error.code);
-                toast.error("Giriş başarısız! E-posta veya şifre hatalı.");
-            });
+            // Gönderi anahtarı giriş şifresiyle kilitli: aynı şifreyle bu cihazda açılır
+            await unlockVaultOnLogin(password);
+
+            navigate("/");
+        } catch (error) {
+            console.error("Login error:", error.code);
+            toast.error("Giriş başarısız! E-posta veya şifre hatalı.");
+            setBusy(false);
+        }
     }
 
     return (
@@ -61,7 +69,7 @@ export default function Login() {
                         />
                     </div>
                     <div className="mb-4">
-                        <button type="submit" className="bg-blue-500 w-full text-white px-4 py-2 rounded-lg hover:bg-blue-600 focus:outline-none focus:ring focus:ring-blue-200">giriş yap</button>
+                        <button type="submit" disabled={busy} className="bg-blue-500 w-full text-white px-4 py-2 rounded-lg hover:bg-blue-600 focus:outline-none focus:ring focus:ring-blue-200 disabled:opacity-60">{busy ? "giriş yapılıyor…" : "giriş yap"}</button>
                     </div>
                 </form>
             </div>

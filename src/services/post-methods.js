@@ -2,6 +2,7 @@ import { postCollectionRef, storage } from "./firebase";
 
 import { doc, addDoc, updateDoc, deleteDoc, getDoc, getDocs, query, orderBy, limit, startAfter, where } from "firebase/firestore";
 import { ref, deleteObject } from "firebase/storage";
+import { sealPostData, openPostData } from "./post-vault";
 
 // --- HELPER FOR STANDARDIZED ANSWERS ---
 const createResponse = (success, data = null, error = null) => ({
@@ -15,10 +16,9 @@ const createResponse = (success, data = null, error = null) => ({
 async function getAllDocuments() {
     try {
         const querySnapshot = await getDocs(postCollectionRef);
-        const docs = [];
-        querySnapshot.forEach((doc) => {
-            docs.push({ ...doc.data(), id: doc.id });
-        });
+        const docs = await Promise.all(
+            querySnapshot.docs.map((docSnap) => openPostData({ ...docSnap.data(), id: docSnap.id }))
+        );
         return createResponse(true, docs);
     } catch (error) {
         console.error("Service Error (getAllDocuments):", error);
@@ -77,7 +77,7 @@ async function getPaginatedPosts(lastVisible = null, limitCount = 10, category =
             }
         });
 
-        return { posts, lastVisible: lastVisibleDoc, hasMore };
+        return { posts: await Promise.all(posts.map(openPostData)), lastVisible: lastVisibleDoc, hasMore };
 
     } catch (error) {
         console.error("Service Error (getPaginatedPosts):", error);
@@ -87,7 +87,7 @@ async function getPaginatedPosts(lastVisible = null, limitCount = 10, category =
 
 async function insertDocument(data) {
     try {
-        const docRef = await addDoc(postCollectionRef, data);
+        const docRef = await addDoc(postCollectionRef, await sealPostData(data));
         return createResponse(true, { id: docRef.id });
     } catch (error) {
         console.error("Service Error (insertDocument):", error);
@@ -98,7 +98,7 @@ async function insertDocument(data) {
 async function updateDocument(docId, data) {
     try {
         const docRef = doc(postCollectionRef, docId);
-        await updateDoc(docRef, data);
+        await updateDoc(docRef, await sealPostData(data, { isUpdate: true }));
         return createResponse(true);
     } catch (error) {
         console.error("Service Error (updateDocument):", error);
@@ -133,7 +133,7 @@ async function getDocumentById(docId) {
         const docSnapshot = await getDoc(docRef);
 
         if (docSnapshot.exists()) {
-            return createResponse(true, { ...docSnapshot.data(), id: docSnapshot.id });
+            return createResponse(true, await openPostData({ ...docSnapshot.data(), id: docSnapshot.id }));
         } else {
             return createResponse(false, null, { code: 'NOT_FOUND', message: 'Document not found' });
         }

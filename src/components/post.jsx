@@ -104,21 +104,26 @@ const Post = ({ post, onDelete, onUnarchive }) => {
 
             {showMenu && (
               <div className="absolute right-0 top-8 bg-white border border-slate-100 shadow-lg rounded-lg py-1 w-32 z-20 animate-in fade-in zoom-in-95 duration-200">
-                <button
-                  onClick={() => navigate('/create-post', { state: { postToEdit: post } })}
-                  className="w-full text-left px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 flex items-center gap-2"
-                >
-                  <FiEdit2 size={14} /> Düzenle
-                </button>
-                <button
-                  onClick={() => {
-                    navigator.clipboard.writeText(post.content);
-                    setShowMenu(false);
-                  }}
-                  className="w-full text-left px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 flex items-center gap-2"
-                >
-                  <FiCopy size={14} /> Kopyala
-                </button>
+                {/* Çözülemeyen metinle düzenleme, şifreli metnin üzerine boş metin yazardı */}
+                {!post.contentLocked && (
+                  <>
+                    <button
+                      onClick={() => navigate('/create-post', { state: { postToEdit: post } })}
+                      className="w-full text-left px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 flex items-center gap-2"
+                    >
+                      <FiEdit2 size={14} /> Düzenle
+                    </button>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(post.content);
+                        setShowMenu(false);
+                      }}
+                      className="w-full text-left px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 flex items-center gap-2"
+                    >
+                      <FiCopy size={14} /> Kopyala
+                    </button>
+                  </>
+                )}
                 <button
                   onClick={() => {
                     setShowMenu(false);
@@ -168,6 +173,12 @@ const Post = ({ post, onDelete, onUnarchive }) => {
           </div>
         )}
 
+        {post.contentLocked && (
+          <p className="px-4 pt-4 text-sm text-slate-400 font-['Ubuntu'] italic">
+            Bu gönderinin metni çözülemedi.
+          </p>
+        )}
+
         {/* Görsel veya Metin */}
         {(hasImages || post.content) && (
           <div className="p-4">
@@ -215,6 +226,7 @@ Post.propTypes = {
   post: PropTypes.shape({
     id: PropTypes.string.isRequired,
     content: PropTypes.string.isRequired,
+    contentLocked: PropTypes.bool,
     image_url: PropTypes.string,
     images: PropTypes.arrayOf(PropTypes.string),
     timestamp: PropTypes.shape({

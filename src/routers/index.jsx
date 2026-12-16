@@ -1,6 +1,7 @@
 import React from "react";
 import { createHashRouter } from "react-router-dom";
 import ProtectedRoute from "./protected-route";
+import PostVaultGate from "./post-vault-gate";
 import { Loadable } from "./loadable";
 
 // Lazy Load Components
@@ -18,6 +19,7 @@ const EditProfile = React.lazy(() => import("../pages/edit-profile"));
 const Gallery = React.lazy(() => import("../pages/gallery"));
 const ManageCategories = React.lazy(() => import("../pages/manage-categories"));
 const Archive = React.lazy(() => import("../pages/archive"));
+const ChangePassword = React.lazy(() => import("../pages/change-password"));
 
 
 const router = createHashRouter([
@@ -54,15 +56,25 @@ const router = createHashRouter([
                         handle: { title: "Mesajlar" }
                     },
                     {
-                        path: "/create-post",
-                        element: Loadable(CreatePost),
-                        handle: { title: "Yeni Gönderi" }
-                    },
-                    {
-                        path: "/posts",
-                        element: Loadable(AllPosts),
-
-                        handle: { title: "Gönderiler" }
+                        // Gönderi metinleri şifreli: bu sayfalar kasa açıkken render edilir
+                        element: <PostVaultGate />,
+                        children: [
+                            {
+                                path: "/create-post",
+                                element: Loadable(CreatePost),
+                                handle: { title: "Yeni Gönderi" }
+                            },
+                            {
+                                path: "/posts",
+                                element: Loadable(AllPosts),
+                                handle: { title: "Gönderiler" }
+                            },
+                            {
+                                path: "/archive",
+                                element: Loadable(Archive),
+                                handle: { title: "Arşiv" }
+                            }
+                        ]
                     },
                     {
                         path: "/gallery",
@@ -80,9 +92,9 @@ const router = createHashRouter([
                         handle: { title: "Kategorileri Yönet" }
                     },
                     {
-                        path: "/archive",
-                        element: Loadable(Archive),
-                        handle: { title: "Arşiv" }
+                        path: "/change-password",
+                        element: Loadable(ChangePassword),
+                        handle: { title: "Şifre Değiştir" }
                     }
                 ]
             }

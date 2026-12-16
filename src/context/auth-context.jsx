@@ -12,6 +12,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { subscribeToAuthChanges, logoutUser } from '../services/auth-service';
+import { forgetVaultKey } from '../services/post-vault';
 
 const AuthContext = createContext();
 
@@ -23,6 +24,7 @@ export function AuthProvider({ children }) {
 
 	const handleLogout = async () => {
 		try {
+			await forgetVaultKey();
 			await logoutUser();
 			setUser(null);
 			setIsAdmin(false);
